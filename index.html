@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Comercial - Itiban</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #0f766e;
+      --primary-soft: #e6fffb;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #92400e;
+      --warn-soft: #fef3c7;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, .file-label {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover, .file-label:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: white;
+      color: var(--primary);
+      border: 1px solid #cde9e6;
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .btn-muted {
+      background: #eef2f7;
+      color: #475569;
+    }
+
+    input[type="file"] { display: none; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 23, 42, 0.04);
+    }
+
+    .stat { padding: 18px; }
+    .stat .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .stat .value { font-size: 28px; font-weight: 800; line-height: 1; }
+
+    .panel { padding: 18px; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      background: #e5e7eb;
+      color: #374151;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 22px; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field, .mini-card {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font: inherit;
+      background: white;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 2200px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 1;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    td input,
+    td select,
+    td textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      background: white;
+      font-size: 14px;
+    }
+
+    td input,
+    td select {
+      height: 42px;
+    }
+
+    td textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .type-select { min-width: 170px; }
+
+    .leads-table th:nth-child(1), .leads-table td:nth-child(1) { min-width: 240px; }
+    .leads-table th:nth-child(2), .leads-table td:nth-child(2) { min-width: 180px; }
+    .leads-table th:nth-child(3), .leads-table td:nth-child(3) { min-width: 190px; }
+    .leads-table th:nth-child(4), .leads-table td:nth-child(4) { min-width: 210px; }
+    .leads-table th:nth-child(5), .leads-table td:nth-child(5) { min-width: 280px; }
+    .leads-table th:nth-child(6), .leads-table td:nth-child(6) { min-width: 190px; }
+    .leads-table th:nth-child(7), .leads-table td:nth-child(7) { min-width: 160px; }
+    .leads-table th:nth-child(8), .leads-table td:nth-child(8) { min-width: 190px; }
+    .leads-table th:nth-child(9), .leads-table td:nth-child(9) { min-width: 180px; }
+    .leads-table th:nth-child(10), .leads-table td:nth-child(10) { min-width: 130px; }
+    .leads-table th:nth-child(11), .leads-table td:nth-child(11) { min-width: 290px; }
+    .leads-table th:nth-child(12), .leads-table td:nth-child(12) { min-width: 120px; }
+    .leads-table th:nth-child(13), .leads-table td:nth-child(13) { min-width: 220px; }
+    .leads-table th:nth-child(14), .leads-table td:nth-child(14) { min-width: 200px; }
+    .leads-table th:nth-child(15), .leads-table td:nth-child(15) { min-width: 160px; }
+    .leads-table th:nth-child(16), .leads-table td:nth-child(16) { min-width: 180px; }
+    .leads-table th:nth-child(17), .leads-table td:nth-child(17) { min-width: 110px; }
+    .leads-table th:nth-child(18), .leads-table td:nth-child(18) { min-width: 230px; }
+    .leads-table th:nth-child(19), .leads-table td:nth-child(19) { min-width: 170px; }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 42px;
+    }
+
+    .tiny {
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .lead-row-locked td {
+      background: #fbfdff;
+    }
+
+    .row-action-hover {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .lead-row-locked:hover .row-action-hover {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hint { color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 12px;
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .route-item {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .route-item strong { display: block; margin-bottom: 4px; }
+    .route-item small { color: var(--muted); display: block; margin-top: 4px; }
+
+    .map-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      min-height: 120px;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--primary);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media print {
+      .topbar, .tabs, .actions, .filters, button, .file-label { display: none !important; }
+      body { background: white; }
+      .card, .mini-card, .map-box { box-shadow: none; }
+      .tab-content { display: block !important; }
+      #tab-leads, #tab-followups, #tab-agenda, #tab-planejamento { display: none !important; }
+      #tab-rotas { display: block !important; }
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard { grid-template-columns: repeat(3, 1fr); }
+      .filters { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .container { padding: 14px; }
+      .dashboard { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="topbar">
+      <div class="brand">CRM Comercial</div>
+      <div class="topbar-actions">
+        <button class="btn-primary" onclick="saveData()">Salvar geral</button>
+        <button class="btn-secondary" onclick="exportBackup()">Backup JSON</button>
+        <button class="btn-secondary" onclick="exportLeadsCSV()">Leads CSV</button>
+        <button class="btn-secondary" onclick="exportFollowupsCSV()">Follow-up CSV</button>
+        <label class="file-label btn-secondary">
+          Importar backup
+          <input type="file" accept="application/json" onchange="importBackup(event)">
+        </label>
+        <button class="btn-warn" onclick="window.print()">PDF</button>
+        <button class="btn-danger" onclick="resetAllData()">Limpar</button>
+      </div>
+    </section>
+
+    <section class="dashboard">
+      <div class="card stat"><div class="label">Leads ativos</div><div class="value" id="statLeads">0</div></div>
+      <div class="card stat"><div class="label">Negociações abertas</div><div class="value" id="statNegociacoes">0</div></div>
+      <div class="card stat"><div class="label">Follow-ups hoje</div><div class="value" id="statHoje">0</div></div>
+      <div class="card stat"><div class="label">Visitas na semana</div><div class="value" id="statVisitas">0</div></div>
+      <div class="card stat"><div class="label">Leads com endereço</div><div class="value" id="statEndereco">0</div></div>
+      <div class="card stat"><div class="label">Valor potencial</div><div class="value" id="statValor">R$ 0</div></div>
+    </section>
+
+    <section class="card panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="leads">Base de Leads</button>
+        <button class="tab" data-tab="followups">Follow-up</button>
+        <button class="tab" data-tab="agenda">Agenda Semanal</button>
+        <button class="tab" data-tab="rotas">Rotas</button>
+        <button class="tab" data-tab="planejamento">Planejamento</button>
+      </div>
+
+      <div class="tab-content active" id="tab-leads">
+        <div class="section-head">
+          <div>
+            <h2>Base de Leads</h2>
+            <p>Digite o CEP e saia do campo para tentar preencher endereço, bairro e cidade automaticamente.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="addLeadRow()">+ Adicionar lead</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field"><label>Buscar cliente</label><input id="leadSearch" placeholder="Ex.: Unimed, hospital, clínica" oninput="renderAll()"></div>
+          <div class="field"><label>Filtrar status</label><select id="leadStatusFilter" onchange="renderAll()"><option value="">Todos</option><option>Não contatado</option><option>Contatado</option><option>Em negociação</option><option>Fechado</option><option>Perdido</option></select></div>
+          <div class="field"><label>Filtrar potencial</label><select id="leadPotentialFilter" onchange="renderAll()"><option value="">Todos</option><option>Alto</option><option>Médio</option><option>Baixo</option></select></div>
+          <div class="field"><label>Filtrar responsável</label><input id="leadOwnerFilter" placeholder="Nome do vendedor" oninput="renderAll()"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Tipo</th>
+                <th>Contato</th>
+                <th>Telefone / Whats</th>
+                <th>Email</th>
+                <th>Origem</th>
+                <th>Potencial</th>
+                <th>Especialidade</th>
+                <th>Compra alto custo?</th>
+                <th>CEP</th>
+                <th>Endereço</th>
+                <th>Número</th>
+                <th>Bairro</th>
+                <th>Cidade</th>
+                <th>Status</th>
+                <th>Responsável</th>
+                <th>Mapa</th>
+                <th>Observações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="leadsBody"></tbody>
+          </table>
+        </div>
+        <div class="hint">Agora o bloqueio funciona por linha: clique em Salvar naquela linha e depois passe o mouse em Ações para aparecer Editar.</div>
+      </div>
+
+      <div class="tab-content" id="tab-followups">
+        <div class="section-head">
+          <div>
+            <h2>Follow-up</h2>
+            <p>Controle de contatos, próximos passos e previsão comercial.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="addFollowupRow()">+ Adicionar follow-up</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field"><label>Buscar cliente</label><input id="followSearch" placeholder="Nome do cliente" oninput="renderAll()"></div>
+          <div class="field"><label>Filtrar prioridade</label><select id="followPriorityFilter" onchange="renderAll()"><option value="">Todas</option><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+          <div class="field"><label>Filtrar status</label><select id="followStatusFilter" onchange="renderAll()"><option value="">Todos</option><option>Aguardando retorno</option><option>Follow-up marcado</option><option>Negociação ativa</option><option>Fechado</option></select></div>
+          <div class="field"><label>Próximo contato</label><select id="followDateFilter" onchange="renderAll()"><option value="">Todos</option><option value="today">Hoje</option><option value="week">Esta semana</option><option value="overdue">Atrasados</option></select></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Data contato</th>
+                <th>Tipo</th>
+                <th>Responsável</th>
+                <th>O que foi tratado</th>
+                <th>Teve retorno?</th>
+                <th>Próxima ação</th>
+                <th>Data próximo contato</th>
+                <th>Status</th>
+                <th>Prioridade</th>
+                <th>Medicamento</th>
+                <th>Valor estimado (R$)</th>
+                <th>Observações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="followupsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-agenda">
+        <div class="section-head">
+          <div>
+            <h2>Agenda Semanal</h2>
+            <p>Monte a execução da semana com visitas, ligações, cotações e retornos.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="addAgendaRow()">+ Adicionar compromisso</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field"><label>Buscar cliente</label><input id="agendaSearch" placeholder="Cliente ou cidade" oninput="renderAll()"></div>
+          <div class="field"><label>Filtrar ação</label><select id="agendaActionFilter" onchange="renderAll()"><option value="">Todas</option><option>Visita</option><option>Ligação</option><option>Follow-up</option><option>Cotação</option></select></div>
+          <div class="field"><label>Filtrar status</label><select id="agendaStatusFilter" onchange="renderAll()"><option value="">Todos</option><option>Planejado</option><option>Realizado</option><option>Reagendado</option></select></div>
+          <div class="field"><label>Responsável</label><input id="agendaOwnerFilter" placeholder="Nome do vendedor" oninput="renderAll()"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Dia</th>
+                <th>Cliente</th>
+                <th>Cidade</th>
+                <th>Tipo de ação</th>
+                <th>Horário</th>
+                <th>Responsável</th>
+                <th>Objetivo</th>
+                <th>Status</th>
+                <th>Observações</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="agendaBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-rotas">
+        <div class="section-head">
+          <div>
+            <h2>Rotas de Leads</h2>
+            <p>Selecione até 10 leads com endereço para montar sequência e abrir rota no Google Maps.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-secondary" onclick="generateRoute()">Gerar rota</button>
+            <button class="btn-secondary" onclick="openMapsRoute()">Abrir rota no mapa</button>
+            <button class="btn-warn" onclick="window.print()">Salvar rota em PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-card">
+            <h3 style="margin-top:0;">Ponto de saída</h3>
+            <div class="field" style="background:transparent;border:none;padding:0;">
+              <label>Endereço inicial</label>
+              <input id="routeOrigin" placeholder="Ex.: Vila Mariana, São Paulo - SP" oninput="saveRouteSettings()">
+            </div>
+            <div class="field" style="background:transparent;border:none;padding:0;margin-top:10px;">
+              <label>Ordem da rota</label>
+              <select id="routeOrder" onchange="saveRouteSettings(); generateRoute();">
+                <option value="city">Agrupar por cidade</option>
+                <option value="name">Ordem alfabética</option>
+              </select>
+            </div>
+            <div class="field" style="background:transparent;border:none;padding:0;margin-top:10px;">
+              <label>Somente leads com visita na semana?</label>
+              <select id="routeFilterWeek" onchange="saveRouteSettings(); renderRouteLeadOptions(); generateRoute();">
+                <option value="no">Não</option>
+                <option value="yes">Sim</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mini-card" style="grid-column: span 2;">
+            <h3 style="margin-top:0;">Selecionar leads para a rota</h3>
+            <div id="routeLeadOptions" class="checklist"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="mini-card">
+            <h3 style="margin-top:0;">Sequência sugerida</h3>
+            <div id="routeList" class="route-list"></div>
+          </div>
+          <div class="mini-card">
+            <h3 style="margin-top:0;">Mapa / link</h3>
+            <div class="map-box">
+              <div id="mapSummary">Preencha endereços dos leads e gere a rota.</div>
+              <a id="mapLink" class="map-link" href="#" target="_blank" style="display:none;">Abrir rota no Google Maps</a>
+            </div>
+            <div class="footer-note">Para PDF, abra a aba Rotas e use o botão PDF do topo.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tab-planejamento">
+        <div class="section-head">
+          <div>
+            <h2>Planejamento</h2>
+            <p>Resumo tático para o vendedor saber o que atacar primeiro.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h3 style="margin-top:0;">Checklist semanal</h3>
+            <div class="checklist">
+              <label class="check"><input type="checkbox" id="check1" onchange="saveChecklist()"><span><strong>Separar contas prioritárias</strong><br><small>Defina quem tem maior potencial ou urgência.</small></span></label>
+              <label class="check"><input type="checkbox" id="check2" onchange="saveChecklist()"><span><strong>Agendar visitas</strong><br><small>Distribua a semana com lógica geográfica e comercial.</small></span></label>
+              <label class="check"><input type="checkbox" id="check3" onchange="saveChecklist()"><span><strong>Revisar follow-ups vencidos</strong><br><small>Não deixar lead parado.</small></span></label>
+              <label class="check"><input type="checkbox" id="check4" onchange="saveChecklist()"><span><strong>Atualizar valores estimados</strong><br><small>Ajuda a priorizar onde está o dinheiro.</small></span></label>
+              <label class="check"><input type="checkbox" id="check5" onchange="saveChecklist()"><span><strong>Fechar roteiro de deslocamento</strong><br><small>Agrupar por cidade ou região.</small></span></label>
+            </div>
+          </div>
+
+          <div class="mini-card">
+            <h3 style="margin-top:0;">Notas da semana</h3>
+            <div class="field" style="background:transparent;border:none;padding:0;">
+              <label>Prioridades, gargalos e foco comercial</label>
+              <textarea id="weeklyNotes" placeholder="Ex.: focar em contas com oncologia e retomar clientes sem retorno há 7 dias..." oninput="saveWeeklyNotes()"></textarea>
+            </div>
+            <div class="footer-note">Essas notas ficam salvas no navegador deste dispositivo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'itiban_crm_v5';
+
+    const defaultData = {
+      leads: [],
+      followups: [],
+      agenda: [],
+      checklist: { check1: false, check2: false, check3: false, check4: false, check5: false },
+      weeklyNotes: '',
+      route: { origin: '', order: 'city', filterWeek: 'no', selectedLeadIds: [] },
+      lockedLeadIds: []
+    };
+
+    let data = loadData();
+
+    function cloneDefaultData() {
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultData();
+        const parsed = JSON.parse(raw);
+        return {
+          leads: parsed.leads || [],
+          followups: parsed.followups || [],
+          agenda: parsed.agenda || [],
+          checklist: parsed.checklist || cloneDefaultData().checklist,
+          weeklyNotes: parsed.weeklyNotes || '',
+          route: parsed.route || cloneDefaultData().route,
+          lockedLeadIds: parsed.lockedLeadIds || []
+        };
+      } catch {
+        return cloneDefaultData();
+      }
+    }
+
+    function saveData(showAlert = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateDashboard();
+      if (showAlert) alert('Dados salvos com sucesso.');
+    }
+
+    function resetAllData() {
+      if (!confirm('Tem certeza que deseja apagar todos os dados desta página?')) return;
+      data = cloneDefaultData();
+      saveData(false);
+      hydrateStaticFields();
+      renderAll();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup-itiban-crm.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          data = {
+            leads: imported.leads || [],
+            followups: imported.followups || [],
+            agenda: imported.agenda || [],
+            checklist: imported.checklist || cloneDefaultData().checklist,
+            weeklyNotes: imported.weeklyNotes || '',
+            route: imported.route || cloneDefaultData().route,
+            lockedLeadIds: imported.lockedLeadIds || []
+          };
+          saveData(false);
+          hydrateStaticFields();
+          renderAll();
+          alert('Backup importado com sucesso.');
+        } catch {
+          alert('Não foi possível importar esse arquivo.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportCSV(filename, rows) {
+      const csv = rows.map(row => row.map(value => {
+        const safe = String(value ?? '').replace(/"/g, '""');
+        return `"${safe}"`;
+      }).join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportLeadsCSV() {
+      const rows = [[
+        'Cliente','Tipo','Contato','Telefone','Email','Origem','Potencial','Especialidade','Compra alto custo','CEP','Endereço','Número','Bairro','Cidade','Status','Responsável','Observações'
+      ]];
+      data.leads.forEach(item => rows.push([
+        item.cliente, item.tipo, item.contato, item.telefone, item.email, item.origem, item.potencial,
+        item.especialidade, item.altoCusto, item.cep, item.endereco, item.numero, item.bairro,
+        item.cidade, item.status, item.responsavel, item.observacoes
+      ]));
+      exportCSV('leads-itiban.csv', rows);
+    }
+
+    function exportFollowupsCSV() {
+      const rows = [[
+        'Cliente','Data contato','Tipo contato','Responsável','O que foi tratado','Teve retorno','Próxima ação','Data próximo contato','Status','Prioridade','Medicamento','Valor estimado','Observações'
+      ]];
+      data.followups.forEach(item => rows.push([
+        item.cliente, item.dataContato, item.tipoContato, item.responsavel, item.tratado,
+        item.retorno, item.proximaAcao, item.proximoContato, item.status, item.prioridade,
+        item.medicamento, item.valor, item.observacoes
+      ]));
+      exportCSV('followups-itiban.csv', rows);
+    }
+
+    function hydrateStaticFields() {
+      ['check1','check2','check3','check4','check5'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!data.checklist[id];
+      });
+
+      const notes = document.getElementById('weeklyNotes');
+      if (notes) notes.value = data.weeklyNotes || '';
+
+      const routeOrigin = document.getElementById('routeOrigin');
+      const routeOrder = document.getElementById('routeOrder');
+      const routeFilterWeek = document.getElementById('routeFilterWeek');
+      if (routeOrigin) routeOrigin.value = data.route.origin || '';
+      if (routeOrder) routeOrder.value = data.route.order || 'city';
+      if (routeFilterWeek) routeFilterWeek.value = data.route.filterWeek || 'no';
+    }
+
+    function saveChecklist() {
+      ['check1','check2','check3','check4','check5'].forEach(id => {
+        data.checklist[id] = document.getElementById(id).checked;
+      });
+      saveData(false);
+    }
+
+    function saveWeeklyNotes() {
+      data.weeklyNotes = document.getElementById('weeklyNotes').value;
+      saveData(false);
+    }
+
+    function saveRouteSettings() {
+      data.route.origin = document.getElementById('routeOrigin').value;
+      data.route.order = document.getElementById('routeOrder').value;
+      data.route.filterWeek = document.getElementById('routeFilterWeek').value;
+      saveData(false);
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function todayStr() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const adjusted = new Date(d.getTime() - offset * 60000);
+      return adjusted.toISOString().slice(0, 10);
+    }
+
+    function weekdayPt(dateString) {
+      if (!dateString) return '';
+      const d = new Date(dateString + 'T00:00:00');
+      const names = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      return names[d.getDay()] || '';
+    }
+
+    function formatCurrency(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function fullAddress(item) {
+      return [item.endereco, item.numero, item.bairro, item.cidade, item.cep].filter(Boolean).join(', ');
+    }
+
+    function buildMapLink(address) {
+      if (!address) return '#';
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+    }
+
+    function normalizePhone(value) {
+      const digits = String(value || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length <= 2) return digits ? `(${digits}` : '';
+      if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+      if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+      return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+    }
+
+    function normalizeCEP(value) {
+      const digits = String(value || '').replace(/\D/g, '').slice(0, 8);
+      if (digits.length <= 5) return digits;
+      return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+    }
+
+    function isLeadLocked(id) {
+      return data.lockedLeadIds.includes(id);
+    }
+
+    function lockLeadRow(id) {
+      if (!data.lockedLeadIds.includes(id)) data.lockedLeadIds.push(id);
+      saveData(false);
+      renderAll();
+    }
+
+    function unlockLeadRow(id) {
+      data.lockedLeadIds = data.lockedLeadIds.filter(x => x !== id);
+      saveData(false);
+      renderAll();
+    }
+
+    function addLeadRow() {
+      data.leads.unshift({
+        id: uid(),
+        cliente: '',
+        tipo: 'Hospital',
+        contato: '',
+        telefone: '',
+        email: '',
+        origem: '',
+        potencial: 'Médio',
+        especialidade: '',
+        altoCusto: 'Sim',
+        cep: '',
+        endereco: '',
+        numero: '',
+        bairro: '',
+        cidade: '',
+        status: 'Não contatado',
+        responsavel: '',
+        observacoes: ''
+      });
+      saveData(false);
+      renderAll();
+    }
+
+    function addFollowupRow() {
+      data.followups.unshift({
+        id: uid(),
+        cliente: '',
+        dataContato: todayStr(),
+        tipoContato: 'Ligação',
+        responsavel: '',
+        tratado: '',
+        retorno: 'Não',
+        proximaAcao: '',
+        proximoContato: '',
+        status: 'Aguardando retorno',
+        prioridade: 'Média',
+        medicamento: '',
+        valor: '',
+        observacoes: ''
+      });
+      saveData(false);
+      renderAll();
+    }
+
+    function addAgendaRow() {
+      data.agenda.unshift({
+        id: uid(),
+        data: '',
+        dia: '',
+        cliente: '',
+        cidade: '',
+        acao: 'Visita',
+        horario: '',
+        responsavel: '',
+        objetivo: '',
+        status: 'Planejado',
+        observacoes: ''
+      });
+      saveData(false);
+      renderAll();
+    }
+
+    function removeItem(section, id) {
+      if (section === 'leads' && isLeadLocked(id)) {
+        alert('Essa linha está bloqueada. Passe o mouse em Ações e clique em Editar para liberar.');
+        return;
+      }
+      if (!confirm('Deseja excluir este item?')) return;
+      data[section] = data[section].filter(item => item.id !== id);
+      if (section === 'leads') {
+        data.route.selectedLeadIds = data.route.selectedLeadIds.filter(x => x !== id);
+      }
+      saveData(false);
+      renderAll();
+    }
+
+    async function fetchAddressByCEP(cep, leadId) {
+      const clean = String(cep || '').replace(/\D/g, '');
+      if (clean.length !== 8) return;
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${clean}/json/`);
+        const json = await response.json();
+        if (json.erro) return;
+        const item = data.leads.find(i => i.id === leadId);
+        if (!item) return;
+        item.endereco = json.logradouro || item.endereco || '';
+        item.bairro = json.bairro || item.bairro || '';
+        item.cidade = json.localidade || item.cidade || '';
+        saveData(false);
+        renderAll();
+      } catch (error) {
+        console.error('Erro ao buscar CEP:', error);
+      }
+    }
+
+    function updateField(section, id, field, value) {
+      if (section === 'leads' && isLeadLocked(id)) return;
+      const item = data[section].find(i => i.id === id);
+      if (!item) return;
+
+      let nextValue = value;
+      if (section === 'leads' && field === 'telefone') nextValue = normalizePhone(value);
+      if (section === 'leads' && field === 'cep') nextValue = normalizeCEP(value);
+
+      item[field] = nextValue;
+
+      if (section === 'agenda' && field === 'data') item.dia = weekdayPt(nextValue);
+      if (section === 'leads' && field === 'cep') fetchAddressByCEP(nextValue, id);
+
+      saveData(false);
+      renderAll();
+    }
+
+    function leadMatches(item) {
+      const q = (document.getElementById('leadSearch').value || '').toLowerCase();
+      const s = document.getElementById('leadStatusFilter').value;
+      const p = document.getElementById('leadPotentialFilter').value;
+      const o = (document.getElementById('leadOwnerFilter').value || '').toLowerCase();
+      const text = [item.cliente, item.cidade, item.tipo, item.contato, item.email, item.origem, item.especialidade, item.endereco, item.bairro, item.cep].join(' ').toLowerCase();
+      return (!q || text.includes(q)) && (!s || item.status === s) && (!p || item.potencial === p) && (!o || (item.responsavel || '').toLowerCase().includes(o));
+    }
+
+    function followupMatches(item) {
+      const q = (document.getElementById('followSearch').value || '').toLowerCase();
+      const p = document.getElementById('followPriorityFilter').value;
+      const s = document.getElementById('followStatusFilter').value;
+      const d = document.getElementById('followDateFilter').value;
+      const text = [item.cliente, item.tratado, item.medicamento, item.proximaAcao, item.responsavel].join(' ').toLowerCase();
+      if (q && !text.includes(q)) return false;
+      if (p && item.prioridade !== p) return false;
+      if (s && item.status !== s) return false;
+      if (!d) return true;
+      if (!item.proximoContato) return false;
+      const today = todayStr();
+      const itemDate = item.proximoContato;
+      if (d === 'today') return itemDate === today;
+      if (d === 'overdue') return itemDate < today;
+      if (d === 'week') return isThisWeek(itemDate);
+      return true;
+    }
+
+    function agendaMatches(item) {
+      const q = (document.getElementById('agendaSearch').value || '').toLowerCase();
+      const a = document.getElementById('agendaActionFilter').value;
+      const s = document.getElementById('agendaStatusFilter').value;
+      const o = (document.getElementById('agendaOwnerFilter').value || '').toLowerCase();
+      const text = [item.cliente, item.cidade, item.objetivo].join(' ').toLowerCase();
+      return (!q || text.includes(q)) && (!a || item.acao === a) && (!s || item.status === s) && (!o || (item.responsavel || '').toLowerCase().includes(o));
+    }
+
+    function isThisWeek(dateString) {
+      if (!dateString) return false;
+      const now = new Date();
+      const current = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day = current.getDay();
+      const diffToMonday = (day === 0 ? -6 : 1) - day;
+      const monday = new Date(current);
+      monday.setDate(current.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const target = new Date(dateString + 'T00:00:00');
+      return target >= monday && target <= sunday;
+    }
+
+    function renderLeads() {
+      const body = document.getElementById('leadsBody');
+      const rows = data.leads.filter(leadMatches).map(item => {
+        const rowLocked = isLeadLocked(item.id);
+        const disabled = rowLocked ? 'disabled' : '';
+        const address = fullAddress(item);
+        const mapLink = buildMapLink(address);
+
+        return `
+          <tr class="${rowLocked ? 'lead-row-locked' : ''}">
+            <td><input ${disabled} value="${escapeHtml(item.cliente)}" onchange="updateField('leads','${item.id}','cliente',this.value)"></td>
+            <td>
+              <select ${disabled} class="type-select" onchange="updateField('leads','${item.id}','tipo',this.value)">
+                ${['Hospital','Convênio','Clínica','Distribuidor','Laboratório','Outro'].map(v => `<option value="${v}" ${item.tipo === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </td>
+            <td><input ${disabled} value="${escapeHtml(item.contato)}" onchange="updateField('leads','${item.id}','contato',this.value)"></td>
+            <td><input ${disabled} placeholder="(11) 99999-9999" value="${escapeHtml(item.telefone)}" onchange="updateField('leads','${item.id}','telefone',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.email)}" onchange="updateField('leads','${item.id}','email',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.origem)}" onchange="updateField('leads','${item.id}','origem',this.value)"></td>
+            <td>
+              <select ${disabled} onchange="updateField('leads','${item.id}','potencial',this.value)">
+                ${['Alto','Médio','Baixo'].map(v => `<option value="${v}" ${item.potencial === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </td>
+            <td><input ${disabled} value="${escapeHtml(item.especialidade)}" onchange="updateField('leads','${item.id}','especialidade',this.value)"></td>
+            <td>
+              <select ${disabled} onchange="updateField('leads','${item.id}','altoCusto',this.value)">
+                ${['Sim','Não'].map(v => `<option value="${v}" ${item.altoCusto === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </td>
+            <td><input ${disabled} placeholder="00000-000" value="${escapeHtml(item.cep)}" onchange="updateField('leads','${item.id}','cep',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.endereco)}" onchange="updateField('leads','${item.id}','endereco',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.numero)}" onchange="updateField('leads','${item.id}','numero',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.bairro)}" onchange="updateField('leads','${item.id}','bairro',this.value)"></td>
+            <td><input ${disabled} value="${escapeHtml(item.cidade)}" onchange="updateField('leads','${item.id}','cidade',this.value)"></td>
+            <td>
+              <select ${disabled} onchange="updateField('leads','${item.id}','status',this.value)">
+                ${['Não contatado','Contatado','Em negociação','Fechado','Perdido'].map(v => `<option value="${v}" ${item.status === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </td>
+            <td><input ${disabled} value="${escapeHtml(item.responsavel)}" onchange="updateField('leads','${item.id}','responsavel',this.value)"></td>
+            <td>${address ? `<a class="map-link" href="${mapLink}" target="_blank">Ver mapa</a>` : '<span style="color:#9ca3af;">Sem endereço</span>'}</td>
+            <td><textarea ${disabled} onchange="updateField('leads','${item.id}','observacoes',this.value)">${escapeHtml(item.observacoes)}</textarea></td>
+            <td>
+              <div class="row-actions">
+                ${rowLocked
+                  ? `<button class="btn-muted tiny row-action-hover" onclick="unlockLeadRow('${item.id}')">Editar</button>`
+                  : `<button class="btn-primary tiny" onclick="lockLeadRow('${item.id}')">Salvar</button><button class="btn-danger tiny" onclick="removeItem('leads','${item.id}')">Excluir</button>`}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      body.innerHTML = rows || '<tr><td colspan="19" style="text-align:center;color:#6b7280;padding:18px;">Nenhum lead encontrado.</td></tr>';
+    }
+
+    function renderFollowups() {
+      const body = document.getElementById('followupsBody');
+      const rows = data.followups.filter(followupMatches).map(item => `
+        <tr>
+          <td><input value="${escapeHtml(item.cliente)}" onchange="updateField('followups','${item.id}','cliente',this.value)"></td>
+          <td><input type="date" value="${escapeHtml(item.dataContato)}" onchange="updateField('followups','${item.id}','dataContato',this.value)"></td>
+          <td><select onchange="updateField('followups','${item.id}','tipoContato',this.value)">${['Ligação','WhatsApp','Email','Visita'].map(v => `<option value="${v}" ${item.tipoContato === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><input value="${escapeHtml(item.responsavel)}" onchange="updateField('followups','${item.id}','responsavel',this.value)"></td>
+          <td><textarea onchange="updateField('followups','${item.id}','tratado',this.value)">${escapeHtml(item.tratado)}</textarea></td>
+          <td><select onchange="updateField('followups','${item.id}','retorno',this.value)">${['Sim','Não'].map(v => `<option value="${v}" ${item.retorno === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><textarea onchange="updateField('followups','${item.id}','proximaAcao',this.value)">${escapeHtml(item.proximaAcao)}</textarea></td>
+          <td><input type="date" value="${escapeHtml(item.proximoContato)}" onchange="updateField('followups','${item.id}','proximoContato',this.value)"></td>
+          <td><select onchange="updateField('followups','${item.id}','status',this.value)">${['Aguardando retorno','Follow-up marcado','Negociação ativa','Fechado'].map(v => `<option value="${v}" ${item.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><select onchange="updateField('followups','${item.id}','prioridade',this.value)">${['Alta','Média','Baixa'].map(v => `<option value="${v}" ${item.prioridade === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><input value="${escapeHtml(item.medicamento)}" onchange="updateField('followups','${item.id}','medicamento',this.value)"></td>
+          <td><input type="number" min="0" value="${escapeHtml(item.valor)}" onchange="updateField('followups','${item.id}','valor',this.value)"></td>
+          <td><textarea onchange="updateField('followups','${item.id}','observacoes',this.value)">${escapeHtml(item.observacoes)}</textarea></td>
+          <td><button class="btn-danger tiny" onclick="removeItem('followups','${item.id}')">Excluir</button></td>
+        </tr>
+      `).join('');
+      body.innerHTML = rows || '<tr><td colspan="14" style="text-align:center;color:#6b7280;padding:18px;">Nenhum follow-up encontrado.</td></tr>';
+    }
+
+    function renderAgenda() {
+      const body = document.getElementById('agendaBody');
+      const rows = data.agenda.filter(agendaMatches).map(item => `
+        <tr>
+          <td><input type="date" value="${escapeHtml(item.data)}" onchange="updateField('agenda','${item.id}','data',this.value)"></td>
+          <td><input value="${escapeHtml(item.dia)}" onchange="updateField('agenda','${item.id}','dia',this.value)"></td>
+          <td><input value="${escapeHtml(item.cliente)}" onchange="updateField('agenda','${item.id}','cliente',this.value)"></td>
+          <td><input value="${escapeHtml(item.cidade)}" onchange="updateField('agenda','${item.id}','cidade',this.value)"></td>
+          <td><select onchange="updateField('agenda','${item.id}','acao',this.value)">${['Visita','Ligação','Follow-up','Cotação'].map(v => `<option value="${v}" ${item.acao === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><input type="time" value="${escapeHtml(item.horario)}" onchange="updateField('agenda','${item.id}','horario',this.value)"></td>
+          <td><input value="${escapeHtml(item.responsavel)}" onchange="updateField('agenda','${item.id}','responsavel',this.value)"></td>
+          <td><textarea onchange="updateField('agenda','${item.id}','objetivo',this.value)">${escapeHtml(item.objetivo)}</textarea></td>
+          <td><select onchange="updateField('agenda','${item.id}','status',this.value)">${['Planejado','Realizado','Reagendado'].map(v => `<option value="${v}" ${item.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><textarea onchange="updateField('agenda','${item.id}','observacoes',this.value)">${escapeHtml(item.observacoes)}</textarea></td>
+          <td><button class="btn-danger tiny" onclick="removeItem('agenda','${item.id}')">Excluir</button></td>
+        </tr>
+      `).join('');
+      body.innerHTML = rows || '<tr><td colspan="11" style="text-align:center;color:#6b7280;padding:18px;">Nenhum compromisso encontrado.</td></tr>';
+    }
+
+    function getRouteEligibleLeads() {
+      let leads = data.leads.filter(item => fullAddress(item));
+      if (data.route.filterWeek === 'yes') {
+        const agendaClientesSemana = new Set(
+          data.agenda.filter(a => a.acao === 'Visita' && a.data && isThisWeek(a.data)).map(a => (a.cliente || '').trim().toLowerCase())
+        );
+        leads = leads.filter(l => agendaClientesSemana.has((l.cliente || '').trim().toLowerCase()));
+      }
+      return leads;
+    }
+
+    function renderRouteLeadOptions() {
+      const box = document.getElementById('routeLeadOptions');
+      const eligible = getRouteEligibleLeads();
+      if (!eligible.length) {
+        box.innerHTML = '<div class="check"><span>Nenhum lead com endereço disponível para rota.</span></div>';
+        return;
+      }
+      box.innerHTML = eligible.map(item => `
+        <label class="check">
+          <input type="checkbox" ${data.route.selectedLeadIds.includes(item.id) ? 'checked' : ''} onchange="toggleRouteLead('${item.id}', this.checked)">
+          <span><strong>${escapeHtml(item.cliente)}</strong><br><small>${escapeHtml(fullAddress(item))}</small></span>
+        </label>
+      `).join('');
+    }
+
+    function toggleRouteLead(id, checked) {
+      if (checked) {
+        if (!data.route.selectedLeadIds.includes(id)) data.route.selectedLeadIds.push(id);
+      } else {
+        data.route.selectedLeadIds = data.route.selectedLeadIds.filter(x => x !== id);
+      }
+      saveData(false);
+      generateRoute();
+    }
+
+    function getSelectedRouteLeads() {
+      const selected = data.leads.filter(l => data.route.selectedLeadIds.includes(l.id) && fullAddress(l));
+      const ordered = [...selected];
+      if (data.route.order === 'name') {
+        ordered.sort((a, b) => (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR'));
+      } else {
+        ordered.sort((a, b) => {
+          const cityCompare = (a.cidade || '').localeCompare(b.cidade || '', 'pt-BR');
+          if (cityCompare !== 0) return cityCompare;
+          return (a.cliente || '').localeCompare(b.cliente || '', 'pt-BR');
+        });
+      }
+      return ordered.slice(0, 10);
+    }
+
+    function generateRoute() {
+      const selected = getSelectedRouteLeads();
+      const list = document.getElementById('routeList');
+      const mapSummary = document.getElementById('mapSummary');
+      const mapLink = document.getElementById('mapLink');
+      if (!selected.length) {
+        list.innerHTML = '<div class="route-item">Selecione leads com endereço para montar a rota.</div>';
+        mapSummary.textContent = 'Ainda não há rota gerada.';
+        mapLink.style.display = 'none';
+        mapLink.href = '#';
+        return;
+      }
+      list.innerHTML = selected.map((item, index) => `
+        <div class="route-item">
+          <strong>${index + 1}. ${escapeHtml(item.cliente)}</strong>
+          <div>${escapeHtml(fullAddress(item))}</div>
+          <small>${escapeHtml(item.tipo)} • ${escapeHtml(item.contato || 'Sem contato')} • ${escapeHtml(item.telefone || 'Sem telefone')}</small>
+        </div>
+      `).join('');
+      const origin = (data.route.origin || '').trim();
+      const addresses = selected.map(fullAddress);
+      let url = '';
+      if (addresses.length === 1) {
+        url = buildMapLink(addresses[0]);
+      } else {
+        const destination = addresses[addresses.length - 1];
+        const waypoints = addresses.slice(0, -1);
+        url = `https://www.google.com/maps/dir/?api=1${origin ? `&origin=${encodeURIComponent(origin)}` : ''}&destination=${encodeURIComponent(destination)}${waypoints.length ? `&waypoints=${encodeURIComponent(waypoints.join('|'))}` : ''}&travelmode=driving`;
+      }
+      mapSummary.innerHTML = `<strong>${selected.length} parada(s)</strong><br>${origin ? `Saída: ${escapeHtml(origin)}<br>` : ''}Última parada: ${escapeHtml(addresses[addresses.length - 1])}`;
+      mapLink.href = url;
+      mapLink.style.display = 'inline-block';
+    }
+
+    function openMapsRoute() {
+      generateRoute();
+      const link = document.getElementById('mapLink');
+      if (link.href && link.href !== '#') window.open(link.href, '_blank');
+      else alert('Selecione pelo menos um lead com endereço para abrir a rota.');
+    }
+
+    function updateDashboard() {
+      const leadsAtivos = data.leads.filter(l => l.status !== 'Fechado' && l.status !== 'Perdido').length;
+      const negociacoes = data.leads.filter(l => l.status === 'Em negociação').length + data.followups.filter(f => f.status === 'Negociação ativa').length;
+      const hoje = todayStr();
+      const followupsHoje = data.followups.filter(f => f.proximoContato === hoje).length;
+      const visitasSemana = data.agenda.filter(a => a.acao === 'Visita' && a.data && isThisWeek(a.data)).length;
+      const comEndereco = data.leads.filter(l => fullAddress(l)).length;
+      const valor = data.followups.reduce((sum, item) => sum + (Number(item.valor) || 0), 0);
+      document.getElementById('statLeads').textContent = leadsAtivos;
+      document.getElementById('statNegociacoes').textContent = negociacoes;
+      document.getElementById('statHoje').textContent = followupsHoje;
+      document.getElementById('statVisitas').textContent = visitasSemana;
+      document.getElementById('statEndereco').textContent = comEndereco;
+      document.getElementById('statValor').textContent = formatCurrency(valor);
+    }
+
+    function renderAll() {
+      renderLeads();
+      renderFollowups();
+      renderAgenda();
+      renderRouteLeadOptions();
+      generateRoute();
+      updateDashboard();
+    }
+
+    function loadSampleData() {
+      if (!confirm('Deseja carregar dados de exemplo? Isso vai substituir os dados atuais.')) return;
+      data = {
+        leads: [
+          { id: uid(), cliente: 'Hospital Exemplo ABC', tipo: 'Hospital', contato: 'Mariana', telefone: '(11) 99999-0001', email: 'mariana@exemplo.com', origem: 'Bionexo', potencial: 'Alto', especialidade: 'Oncologia', altoCusto: 'Sim', cep: '01310-100', endereco: 'Avenida Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', status: 'Em negociação', responsavel: 'Vendedor 1', observacoes: 'Conta com bom potencial para projeto recorrente.' },
+          { id: uid(), cliente: 'Unimed Exemplo', tipo: 'Convênio', contato: 'Carlos', telefone: '(19) 99999-0002', email: 'carlos@unimedexemplo.com', origem: 'Indicação', potencial: 'Médio', especialidade: 'Alto custo', altoCusto: 'Sim', cep: '13015-001', endereco: 'Rua Barão de Jaguara', numero: '500', bairro: 'Centro', cidade: 'Campinas', status: 'Contatado', responsavel: 'Vendedor 1', observacoes: 'Precisa retomar com proposta de economia.' }
+        ],
+        followups: [
+          { id: uid(), cliente: 'Hospital Exemplo ABC', dataContato: todayStr(), tipoContato: 'Email', responsavel: 'Vendedor 1', tratado: 'Apresentação comercial e disponibilidade de Keytruda.', retorno: 'Sim', proximaAcao: 'Ligar para alinhar demanda recorrente.', proximoContato: todayStr(), status: 'Negociação ativa', prioridade: 'Alta', medicamento: 'Keytruda 100mg', valor: '85000', observacoes: 'Cliente demonstrou interesse em projeto contínuo.' }
+        ],
+        agenda: [
+          { id: uid(), data: todayStr(), dia: weekdayPt(todayStr()), cliente: 'Hospital Exemplo ABC', cidade: 'São Paulo', acao: 'Visita', horario: '10:00', responsavel: 'Vendedor 1', objetivo: 'Apresentar proposta de redução de custo.', status: 'Planejado', observacoes: 'Levar material institucional.' }
+        ],
+        checklist: { check1: true, check2: false, check3: false, check4: false, check5: false },
+        weeklyNotes: 'Focar em contas com potencial alto e compradores de alto custo.',
+        route: { origin: 'Vila Mariana, São Paulo - SP', order: 'city', filterWeek: 'no', selectedLeadIds: [] },
+        lockedLeadIds: []
+      };
+      saveData(false);
+      hydrateStaticFields();
+      renderAll();
+    }
+
+    document.querySelectorAll('.tab').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        button.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${button.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    hydrateStaticFields();
+    renderAll();
+  </script>
+</body>
+</html>
+
